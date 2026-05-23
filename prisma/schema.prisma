@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  NORMAL
+  CREATOR
+}
+
+model User {
+  id             String     @id @default(cuid())
+  email          String     @unique
+  name           String
+  hashedPassword String
+  role           Role       @default(NORMAL)
+  createdAt      DateTime   @default(now())
+  courses        Course[]
+  purchases      Purchase[]
+}
+
+model Course {
+  id          String     @id @default(cuid())
+  title       String
+  description String
+  price       Int
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  purchases   Purchase[]
+
+  @@index([ownerId])
+}
+
+model Purchase {
+  id          String   @id @default(cuid())
+  userId      String
+  courseId    String
+  purchasedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
